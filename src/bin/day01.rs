@@ -9,7 +9,7 @@ fn build_input_map(input: &str) -> HashMap<u16, u16> {
         freqs.insert(num, new_count);
     }
 
-    return freqs;
+    freqs
 }
 
 fn part1(input: &str) -> i64 {
@@ -33,15 +33,15 @@ fn part1(input: &str) -> i64 {
         }
     }
 
-    return top1.0 as i64 * top2.0 as i64 * top3.0 as i64;
+    top1.0 as i64 * top2.0 as i64 * top3.0 as i64
 }
 
 fn part2(input: &str) -> i64 {
     let freqs = build_input_map(input);
 
-    let mut bottom1: (u16, u16) = (0,65535);
-    let mut bottom2: (u16, u16) = (0,65535);
-    let mut bottom3: (u16, u16) =  (0,65535);
+    let mut bottom1: (u16, u16) = (0,u16::MAX);
+    let mut bottom2: (u16, u16) = (0,u16::MAX);
+    let mut bottom3: (u16, u16) =  (0,u16::MAX);
 
     for (num,count) in &freqs {
         if count < &bottom1.1 {
@@ -56,30 +56,11 @@ fn part2(input: &str) -> i64 {
         }
     }
 
-    return bottom1.0 as i64 * bottom2.0 as i64 * bottom3.0 as i64;
+    bottom1.0 as i64 * bottom2.0 as i64 * bottom3.0 as i64
 }
 
 fn main() {
     let input = fs::read_to_string("inputs/day01.txt").expect("put your puzzle input in inputs/day01.txt");
     println!("Part 1: {}", part1(&input));
     println!("Part 2: {}", part2(&input));
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // Paste the example from the puzzle description here
-    const EXAMPLE: &str = "\
-";
-
-    #[test]
-    fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 0);
-    }
-
-    #[test]
-    fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 0);
-    }
 }
