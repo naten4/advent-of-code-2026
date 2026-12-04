@@ -1,4 +1,5 @@
 use std::fs;
+use std::collections::HashMap;
 
 
 const AR_LENGTH: i64 = 6;
@@ -39,15 +40,17 @@ fn part1(input: &str) -> i64 {
 fn part2(input: &str) -> i64 {
     let line = input.lines().next().expect("no line found");
 
-    let custom_order = ['r', 'v', 'b', 'g', 'y', 'o'];
 
-    let mut rearranged_line_chars = line.chars().collect::<Vec<char>>();
+    let mut freqs: HashMap<char, u16> = HashMap::new();
+    for c in line.chars() {
+        freqs.insert(c, freqs.get(&c).unwrap_or(&0) + 1);
+    }
 
-    rearranged_line_chars.sort_by_key(|c| {
-        custom_order.iter().position(|&x| x == *c).unwrap_or(usize::MAX)
-    });
-
-    let rearranged_line = rearranged_line_chars.iter().collect::<String>();
+    let optimal_order = ['r', 'v', 'b', 'g', 'y', 'o'];
+    let rearranged_line: String = optimal_order
+    .into_iter()
+    .flat_map(|c| std::iter::repeat_n(c, *freqs.get(&c).unwrap_or(&0) as usize))
+    .collect();
 
     distanct_for_map(&rearranged_line.into_boxed_str())
 }
