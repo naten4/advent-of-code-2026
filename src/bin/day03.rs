@@ -1,6 +1,4 @@
 use std::fs;
-use std::collections::BTreeMap;
-use std::collections::BTreeSet;
 
 fn collect_input(input: &str) -> Vec<Vec<bool>> {
     input.lines().map(|l|  l.chars().into_iter().map(|c| c == '#').collect::<Vec<bool>>()).collect()
@@ -10,29 +8,33 @@ fn part1(input: &str) -> i64 {
     let grid = collect_input(input);
 
     // put all true values in map of sets to skip over all the empty spots on lookaheads
-    let mut hashes: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+    let mut hashes: Vec<Vec<usize>> = Vec::new();
 
     let rows: usize = grid.len();
     let cols: usize = grid[0].len();   
     for r in 0..rows {
+
+        let mut row_vec: Vec<usize> = Vec::new();
         for c in 0..cols {
             if grid[r][c] {
-                hashes.entry(r).or_default().insert(c);
+                row_vec.push(c);
             }
         }
+        hashes.push(row_vec);
     }
+
 
 
     let mut total = 0;
 
-    for (&r, cols) in &hashes {
-        for &left_corner in cols {
-            // Is this top left corner, look forward to all other # in the row
-            for &right_corner in cols.range((left_corner+1)..) {
+    for (r, cols) in hashes.iter().enumerate() { 
+        for (i, &left_corner) in cols.iter().enumerate() {
+            // look to the right
+            for &right_corner in &cols[i + 1..] {
                 // look for bottom 2 corners
                 let dist: usize = left_corner - right_corner;
-
-                if hashes.get(&(r+dist)).map(|row| row.contains(&left_corner) && row.contains(&right_corner)).unwrap_or(false) {
+                
+                if r + dist < rows && grid[r + dist][left_corner] && grid[r + dist][right_corner] {
                     total += 1;
                 }
             }
@@ -46,27 +48,33 @@ fn part2(input: &str) -> i64 {
     let grid = collect_input(input);
 
     // put all true values in map of sets to skip over all the empty spots on lookaheads
-    let mut hashes: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+    let mut hashes: Vec<Vec<usize>> = Vec::new();
 
     let rows: usize = grid.len();
     let cols: usize = grid[0].len();   
     for r in 0..rows {
+
+        let mut row_vec: Vec<usize> = Vec::new();
         for c in 0..cols {
             if grid[r][c] {
-                hashes.entry(r).or_default().insert(c);
+                row_vec.push(c);
             }
         }
+        hashes.push(row_vec);
     }
 
 
     let mut total = 0;
 
-    for (&left_corner_y, cols) in &hashes {
+    for (left_corner_y, cols) in hashes.iter().enumerate() {
         for &left_corner_x in cols {
             // is this the top corner or top left corner of a square? Look ahead to all squares on this row or higher, and strictly to the right
             // I hope strictly to the right prevents us from double counting squares?
-            for (&right_corner_y, rows_on_or_below) in hashes.range((left_corner_y)..) {
-                for &right_corner_x in rows_on_or_below.range((left_corner_x + 1)..) {
+            for (dy, rows_on_or_below) in hashes[left_corner_y..].iter().enumerate() {
+                let right_corner_y = left_corner_y + dy;
+                let start = rows_on_or_below.partition_point(|&x| x <= left_corner_x);
+                for &right_corner_x in &rows_on_or_below[start..] {
+
                     let row_distance =  right_corner_y - left_corner_y;
                     let col_distance = right_corner_x - left_corner_x;
 
@@ -74,9 +82,15 @@ fn part2(input: &str) -> i64 {
 
                     //the other two corners would be col_distance below this corner,  row_distance to the left
                     // and col_distance below original corner, row_distance to the left
-                    if hashes.get(&(left_corner_y+col_distance)).map(|row| row.contains(&(left_corner_x - row_distance))).unwrap_or(false)
-                    && hashes.get(&(right_corner_y+col_distance)).map(|row| row.contains(&(right_corner_x - row_distance))).unwrap_or(false){
-                        total += 1;
+                    if let (Some(x1), Some(x2)) = (
+                        left_corner_x.checked_sub(row_distance),
+                        right_corner_x.checked_sub(row_distance),
+                    ) {
+                        if grid.get(left_corner_y + col_distance).and_then(|r| r.get(x1)) == Some(&true)
+                            && grid.get(right_corner_y + col_distance).and_then(|r| r.get(x2)) == Some(&true)
+                        {
+                            total += 1;
+                        }
                     }
                 }
             }
